@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday — For You 💙</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ========= THEME: biru pastel vintage ========= */
+:root{
+  --bg-1: #eaf6fb;
+  --bg-2: #f7fbfd;
+  --card: #ffffff;
+  --accent: #84a9ff;
+  --accent-2: #bfe4ff;
+  --deep: #27455a;
+  --muted: #6a7a8c;
+  --paper: #f6efe6;
+  --shadow: rgba(0,0,0,0.12);
+  --radius: 14px;
+}
+
+/* reset & layout */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:"Poppins",system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));color:var(--deep);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#app{min-height:100vh;display:flex;flex-direction:column;}
+.header-space{height:10px}
+
+/* main area centers content but footer sticks */
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;}
+
+/* card wrapper common */
+.card{
+  width:100%;
+  max-width:980px;
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:50px;
+  box-shadow:0 12px 32px var(--shadow);
+  position:relative;
+}
+
+/* page sections */
+.section{display:none;opacity:0;transform:translateY(10px);transition:opacity 420ms ease, transform 420ms ease;}
+.section.active{display:block;opacity:1;transform:translateY(0);}
+
+/* footer */
+.site-footer{width:100%;background:rgba(255,255,255,0.65);backdrop-filter:blur(6px);padding:12px 18px;text-align:center;color:var(--muted);font-size:0.95rem;border-top-left-radius:12px;border-top-right-radius:12px;box-shadow:0 -6px 16px rgba(0,0,0,0.03)}
+/* ensure footer sticks to bottom if content short */
+.footer-wrap{width:100%;max-width:980px;margin:12px auto 18px}
+
+/* ---------- PIN PAGE ---------- */
+.pin-layout{display:flex;flex-direction:column;align-items:center;gap:18px}
+.cover-photo{width:90%;max-width:420px;height:160px;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.08);animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pin-input{font-size:1.8rem;padding:12px 16px;border-radius:12px;border:2px solid rgba(39,69,90,0.12);width:170px;text-align:center;background:rgba(255,255,255,0.85);letter-spacing:6px;outline:none;transition:box-shadow .25s}
+.pin-input:focus{box-shadow:0 0 18px rgba(132,169,255,0.25)}
+.keypad{display:grid;grid-template-columns:repeat(3,86px);gap:12px;justify-content:center;margin-top:6px}
+.key{padding:14px;border-radius:12px;border:none;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:white;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.06);transition:transform .15s, box-shadow .15s}
+.key:active{transform:translateY(3px);box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+.key.clear{background:#ffd6d6;color:#6a2c70}
+.key.enter{background:linear-gradient(90deg,#bde0fe,#9bd3ff)}
+.hint{color:var(--muted);font-size:.95rem;margin-top:10px}
+
+/* shake animation on wrong pin */
+.shake{animation:shake .42s}
+@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+/* ---------- LOVE PAGE ---------- */
+.love-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;min-height:240px}
+.title-love{font-family:"Poppins",cursive;font-size:2rem;color:var(--deep);margin:4px}
+.sticker-row{display:flex;gap:12px}
+.btn-row{display:flex;gap:14px;align-items:center}
+.btn{padding:12px 18px;border-radius:26px;border:none;cursor:pointer;font-weight:700}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 10px 26px rgba(132,169,255,0.16)}
+.btn.ghost{background:transparent;border:2px solid rgba(39,69,90,0.10);color:var(--deep)}
+/* floating sticker animation */
+.floaty{animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+/* small hearts that JS will inject */
+.float-heart{position:absolute;font-size:20px;pointer-events:none;transition:transform 900ms,opacity 900ms}
+
+/* ---------- MAIN MENU ---------- */
+.main-photo{width:220px;height:140px;object-fit:cover;border-radius:10px;display:block;margin:0 auto;box-shadow:0 10px 28px rgba(0,0,0,0.07)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.menu-item{padding:14px;border-radius:16px;background:linear-gradient(180deg,#fff,#eef9ff);text-align:center;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.06);transition:transform .18s}
+.menu-item:hover{transform:translateY(-6px)}
+
+/* ---------- SECRET (envelope + paper) ---------- */
+.envelope-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.envelope{width:92%;max-width:720px;position:relative}
+.flap{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:100%;height:100px;background:linear-gradient(180deg,#fff5ea,#f6efe6);border-radius:10px;z-index:4;transform-origin:top center;transition:transform .8s cubic-bezier(.2,.9,.3,1)}
+.paper{background:var(--paper);padding:15px;border-radius:10px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 10px 24px rgba(0,0,0,0.08);transition:transform .8s}
+.secret-photo{width:140px;height:500px;object-fit:cover;border-radius:10px;box-shadow:0 8px 18px rgba(0,0,0,0.12)}
+.letter-text{max-width:calc(100% - 170px)}
+.envelope.open .flap{transform:rotateX(-160deg);opacity:0}
+.envelope.open .paper{transform:translateY(-6px)}
+
+/* ---------- MEMORIES: polaroid ---------- */
+.memories-area{display:flex;flex-direction:column;align-items:center;gap:12px}
+.polaroid-slot{width:360px;height:220px;border-radius:12px;background:linear-gradient(180deg,#f8fbff,#eef7ff);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,0.06);position:relative;overflow:hidden}
+.snap-row{display:flex;gap:12px;align-items:center;margin-top:12px}
+.polaroid-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:12px}
+.polaroid{width:170px;background:#fff;padding:10px;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,0.12);transform:rotate(-3deg);transition:transform .26s}
+.polaroid img{width:100%;height:120px;object-fit:cover;border-radius:4px}
+.polaroid figcaption{font-size:0.86rem;color:var(--muted);text-align:center;margin-top:6px}
+/* injected fly animation */
+.polaroid-fly{position:absolute;left:calc(50% - 85px);top:calc(50% - 80px);width:170px;z-index:30;animation:polaroidFly 1.05s ease forwards}
+@keyframes polaroidFly{0%{transform:translateY(0) scale(.95) rotate(-4deg);opacity:0}40%{opacity:1;transform:translateY(-40px) scale(1.02) rotate(0)}100%{transform:translateY(-180px) scale(1) rotate(-6deg);opacity:1}}
+
+/* ---------- FIRST PAGE ---------- */
+.first-row{display:flex;gap:18px;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfeff);margin-bottom:12px}
+.first-row.reverse{flex-direction:row-reverse}
+.first-polaroid{width:180px;height:240px;object-fit:cover;border:16px solid #fff;border-radius:6px;box-shadow:0 12px 28px rgba(0,0,0,0.12)}
+
+/* ---------- SONG PAGE ---------- */
+.player-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.song-cover{width:160px;height:160px;object-fit:cover;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,0.12)}
+.player-meta{display:flex;flex-direction:column;gap:8px}
+.play-btn{padding:10px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:700;cursor:pointer}
+.seek{width:320px;max-width:100%}
+.time-row{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+
+/* ---------- ERROR PAGE ---------- */
+.error-card{text-align:center;padding:24px}
+
+/* ---------- small utilities ---------- */
+.center{display:flex;align-items:center;justify-content:center}
+.fade-up{animation:fadeUp .42s both}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+
+/* responsive */
+@media (max-width:760px){
+  .keypad{grid-template-columns:repeat(3,66px)}
+  .polaroid{width:130px}
+  .polaroid img{height:90px}
+  .first-polaroid{width:140px;height:200px}
+  .paper{flex-direction:column;align-items:center}
+  .letter-text{max-width:100%}
+  .menu-grid{grid-template-columns:1fr}
+}
+
+/* sparkle (JS-generated) */
+.sparkle{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0.95;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <main class="main">
+    <!-- ========== PIN PAGE ========== -->
+    <section id="page-pin" class="section active">
+      <div class="card pin-layout">
+        <img src="./image/foto28.jpg" alt="Cover photo" class="cover-photo" id="pinCover">
+        <input id="pinInput" class="pin-input" type="password" maxlength="4" readonly placeholder="----" aria-label="PIN">
+        <div class="keypad" role="group" aria-label="Phone keypad">
+          <button class="key" data-num="1">1</button>
+          <button class="key" data-num="2">2</button>
+          <button class="key" data-num="3">3</button>
+          <button class="key" data-num="4">4</button>
+          <button class="key" data-num="5">5</button>
+          <button class="key" data-num="6">6</button>
+          <button class="key" data-num="7">7</button>
+          <button class="key" data-num="8">8</button>
+          <button class="key" data-num="9">9</button>
+          <button class="key clear" id="clearPin">C</button>
+          <button class="key" data-num="0">0</button>
+          <button class="key enter" id="enterPin">⏎</button>
+        </div>
+        <p class="hint">Masukkan PIN spesial untuk membuka kejutan hadiah mamas ❤︎ </p>
+      </div>
+    </section>
+
+    <!-- ========== LOVE PAGE ========== -->
+    <section id="page-love" class="section">
+      <div class="card love-wrap">
+        <div class="sticker-row" aria-hidden="true">
+          <div class="floaty">♡</div>
+          <div class="floaty">𐔌՞. .՞𐦯</div>
+          <div class="floaty">⋆✦</div>
+        </div>
+        <h2 class="title-love">Do you love me?</h2>
+        <div class="btn-row">
+          <button class="btn primary" id="yesBtn">Yes, I love you sayangku cintaku ˗ˏˋ ♡ ˎˊ˗</button>
+          <button class="btn ghost" id="noBtn">G ₍^. .^₎Ⳋ </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== MAIN MENU ========== -->
+    <section id="page-main" class="section">
+      <div class="card center" style="flex-direction:column;gap:12px">
+        <img src="./image/foto5.jpg" alt="Us" class="main-photo">
+        <h3 class="title" style="font-size:1.6rem">Happy Birthday mas! — Choose ur gift</h3>
+        <div class="menu-grid" style="width:100%;margin-top:8px">
+          <div class="menu-item center" data-target="secret">Secret Message ⋆˙⟡</div>
+          <div class="menu-item center" data-target="memories">Memories ⋆˚꩜｡</div>
+          <div class="menu-item center" data-target="first">First Time ✎ᝰ.</div>
+          <div class="menu-item center" data-target="song">Song 𝄞♬⋆.˚</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SECRET MESSAGE ========== -->
+    <section id="page-secret" class="section">
+      <div class="card envelope-wrap">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+          <button class="btn" data-back="main">← Back</button>
+          <div style="font-family:Poppins,cursive;color:var(--deep)">Secret Message</div>
+        </div>
+
+        <div class="envelope" id="envelope">
+          <div class="flap" id="flap"></div>
+          <div class="paper" id="paper">
+            <img src="./image/foto12.jpg" alt="Secret photo" class="secret-photo">
+            <div class="letter-text">
+              <h3 style="margin-top:0">Selamat ulang tahun yg ke 20 tahun mas! 🤍</h3>
+              <p>Sudah masuk dikepala 2, ga kerasa kita uda ngerayain ulang tahun kamu 3x dengan yg ini. Ga sedikit kejadian yg kita lewatin bareng bareng, dari kita umur belasan sampai sekarang udah masuk ke angka 20. Aku seneng banget kita bisa nyampe ditahap ini, walaupun banyak suka dukanya yg udah kita lewatin. Doa aku untuk kamu, semoga dengan bertambahnya umur kamu, bertambah juga keimanan kamu. Dilancarkan segala galanya urusan, Diberikan rezeki yg kamu inginkan, sederes deresnya. Diberikan umur yg berkah, sampai akhir hayat. Semoga kebahagiaan tiada tara selalu menghampiri kamu. Mungkin aku masi banyak kurangnya untuk kamu, tapi semoga itu ga bikin rasa sayang kamu berkurang ke aku. Dari pertama kali kenal, perasaan aku tetep sama sampai sekarang dan harapan aku masi sama, semoga aku menjadi tujuan akhir kamu nanti. Love you, infinity ♾.</p>
+              <p>Sekali lagi, Happy birthday my last and forever love 🤍<br><strong>— 
+            </div>
+          </div>
+        </div>
+
+        <button id="openLetterBtn" class="btn primary wide" style="max-width:420px;margin-top:12px">Buka Surat</button>
+      </div>
+      <!-- confetti canvas -->
+      <canvas id="confettiCanvas" class="fullcanvas" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none"></canvas>
+    </section>
+
+    <!-- ========== MEMORIES ========== -->
+    <section id="page-memories" class="section">
+      <div class="card memories-area">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
+          <button class="btn" data-back="main">← Back</button>
+          <div style="font-family:Poppins,cursive;color:var(--deep)">Memories</div>
+        </div>
+
+        <div class="polaroid-slot" id="polaroidSlot" aria-hidden="true">
+          <div style="font-size:42px;opacity:0.6">📷</div>
+        </div>
+
+        <div class="snap-row">
+          <button id="snapBtn" class="btn primary">Snap Polaroid</button>
+          <button id="shuffleBtn" class="btn">Shuffle</button>
+        </div>
+
+        <div id="polaroidGrid" class="polaroid-grid" style="width:100%;padding-top:8px">
+          <figure class="polaroid"><img src="./image/foto19.jpg" alt=""><figcaption>In school</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto27.jpg" alt=""><figcaption>Pahlawan day</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto32.jpg" alt=""><figcaption>In Bromo</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto29.jpg" alt=""><figcaption>teacher day</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto17.jpg" alt=""><figcaption>Habis PKL</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto1.jpg" alt=""><figcaption>Jadi Dino rawr</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto3.jpg" alt=""><figcaption>Jenguk Mamas</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto4.jpg" alt=""><figcaption>Mainnn</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto6.jpg" alt=""><figcaption>Foto Ijazah</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto7.jpg" alt=""><figcaption>Another Teacher day</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto8.jpg" alt=""><figcaption>Mau Keliling Malang</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto9.jpg" alt=""><figcaption>Another bromooo</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto10.jpg" alt=""><figcaption>Hari Kelulusan</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto11.jpg" alt=""><figcaption>In Museum Batu </figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto13.jpg" alt=""><figcaption>Habis Bikin Wonton</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto14.jpg" alt=""><figcaption>Fase PDKT</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto15.jpg" alt=""><figcaption>Sebelum Berangkat Sekola</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto16.jpg" alt=""><figcaption>Jamkos di Sekolah</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto17.jpg" alt=""><figcaption>Paparazi fase PDKT</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto18.jpg" alt=""><figcaption>Selfie Pertama di sekolah setelah pacaran</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto20.jpg" alt=""><figcaption>Pembagian Ijazah</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto21.jpg" alt=""><figcaption>In Jogjaa</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto22.jpg" alt=""><figcaption>First Time Boncengan</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto23.jpg" alt=""><figcaption>Photostudio</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto24.jpg" alt=""><figcaption>Taruna Day</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto25.jpg" alt=""><figcaption>Another Photostudio</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto26.jpg" alt=""><figcaption>Another Photostudio</figcaption></figure>
+          <figure class="polaroid"><img src="./image/foto28.jpg" alt=""><figcaption>Another Jamkos</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FIRST TIME ========== -->
+    <section id="page-first" class="section">
+      <div class="card">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <button class="btn" data-back="main">← Back</button>
+          <div style="font-family:Poppins,cursive;color:var(--deep)">First Times</div>
+        </div>
+
+        <div class="first-row">
+          <img src="./image/call1.jpg" alt="First meeting" class="first-polaroid">
+          <div>
+            <h4>Our First Sleepcall</h4>
+            <p>Pertama kali kita sleep call, jujur aku seneng banget. Bener bener masa butterfly era aku kembali, aku pas sadar kalau suka sama kamu, aku ga berharap buat jadi pacar kamu. I mean, cukup suka dalam diam, tapi ternyata jadi pacaran juga hihi. Aku yg tadinya udah suka, pas kamu minta temenin jadi makin suka hehe. Kalau bisa muter waktu, aku mau balik ke masa itu lagi.</p>
+          </div>
+        </div>
+
+        <div class="first-row reverse">
+          <img src="./image/foto22.jpg" alt="First date" class="first-polaroid">
+          <div>
+            <h4>Our First Boncengan</h4>
+            <p>Pertama kali aku di bonceng kamu waktu kita mau laporan ke abi toni kalau kita udah selesai pkl, aku seneng banget jujur karna ada kesempatan dan pas disitu kamu act of service banget. Aku langsung salting beberapa hari wkwkw, bener bener bikin kangen kalau keinget awal awal kita deket</p>
+          </div>
+        </div>
+
+        <div class="first-row">
+          <img src="./image/chat1.jpg" alt="First trip" class="first-polaroid">
+          <div>
+            <h4>First time panggil Sayang</h4>
+            <p>Kalau ini pertama kali kamu manggil sayang, tau gasi? aku beneran sesalting itu karna dari awal aku kira kamu ga bakalan suka sama aku wkwkkw. pas pertama kali kamu manggil sayang, aku langsung keinget sama repost an kamu di foto ini wkkwwk sampai sekarang udah jadi panggilan kesayangan aku dan macem macem variasinya</p>
+          </div>
+        </div>
+
+        <div class="first-row reverse">
+          <img src="./image/chat2.jpg" alt="First trip" class="first-polaroid">
+          <div>
+            <h4>Another First Time</h4>
+            <p>Kalau ini, pertama kali aku ngerasa kamu “beda” beda dalam artian kamu jadi lebih nunjukin kalau kamu sayang, dan merjuangin aku. Dan pas itu bener bener kamu sesuai sama apa yg aku mau, jarang banget slowrespon, selalu nyelesain masalah tanpa ditinggal, selalu khawatir kalau aku belum ngabarin, selalu pengen chattan, kamu nunjukin kalau kamu takut aku suka sama yg lain, kamu bener bener nunjukin sayang kamu sesuai sama apa yg aku mau banget. Tapi sedihnya itu cuma bertahan beberapa bulan, aku berharap sih bisa balik ke masa masa itu lagi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SONG PAGE ========== -->
+    <section id="page-song" class="section">
+      <div class="card">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <button class="btn" data-back="main">← Back</button>
+          <div style="font-family:Poppins,cursive;color:var(--deep)">Our Song</div>
+        </div>
+
+        <div class="player-card">
+          <img src="./image/foto31.jpg" alt="Song cover" class="song-cover">
+          <div class="player-meta">
+            <h3 style="margin:0;font-family:Poppins,cursive">Seasons</h3>
+            <p class="small-text">Wave to Earth</p>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+              <div style="display:flex;gap:10px;align-items:center">
+                <button id="playBtn" class="play-btn">▶</button>
+                <input id="seekRange" type="range" min="0" max="100" value="0" class="seek">
+              </div>
+              <div class="time-row"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+            </div>
+          </div>
+        </div>
+    </section>
+
+    <!-- ========== ERROR PAGE ========== -->
+    <section id="page-error" class="section">
+      <div class="card error-card center" style="flex-direction:column;gap:12px">
+        <h2 style="margin:0">💔 Oops... Wrong Choice</h2>
+        <p style="max-width:640px;text-align:center;margin:0 auto;color:var(--muted)">Sepertinya kamu memilih "No". Kalau bercanda, coba lagi ya — pilih cinta 💙</p>
+        <div style="display:flex;gap:12px">
+          <button class="btn" id="errorBack">Try Again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- persistent audio (hidden controls) -->
+  <audio id="bgAudio" src="./audio/seasons.mp4" preload="auto" loop style="display:none"></audio>
+
+  <!-- confetti canvas (global, hidden until used) -->
+  <canvas id="confettiGlobal" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none"></canvas>
+
+  <!-- footer -->
+  <div class="footer-wrap">
+    <div class="site-footer card" style="max-width:980px;margin:0 auto">Selamat Ulang Tahun yg Ke 20 Mamas! 𖹭</div>
+  </div>
+</div>
+
+<script>
+/* ========= SPA logic & interactions =========
+ - PIN: 0308 -> immediate transition + music start
+ - Sections handled in SPA (no page reload)
+ - Mouse sparkle trail, floating hearts, confetti, polaroid snap, envelope open, player UI
+ - Keep code defensive: missing assets won't crash
+============================================= */
+
+(() => {
+  const CORRECT_PIN = "0308";
+  const sections = {
+    pin: document.getElementById('page-pin'),
+    love: document.getElementById('page-love'),
+    main: document.getElementById('page-main'),
+    secret: document.getElementById('page-secret'),
+    memories: document.getElementById('page-memories'),
+    first: document.getElementById('page-first'),
+    song: document.getElementById('page-song'),
+    error: document.getElementById('page-error')
+  };
+
+  // audio (single element, persistent)
+  const audio = document.getElementById('bgAudio');
+  let audioSaverInterval = null;
+
+  // UI elements PIN
+  const pinInput = document.getElementById('pinInput');
+  const numKeys = document.querySelectorAll('.key[data-num], .key:not(.clear):not(.enter)[data-num]');
+  const numButtons = Array.from(document.querySelectorAll('.key[data-num]'));
+  const clearBtn = document.getElementById('clearPin');
+  const enterBtn = document.getElementById('enterPin');
+
+  // love page buttons
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+
+  // secret
+  const openLetterBtn = document.getElementById('openLetterBtn');
+  const envelope = document.getElementById('envelope');
+  const confettiCanvas = document.getElementById('confettiCanvas') || document.getElementById('confettiGlobal');
+
+  // memories
+  const snapBtn = document.getElementById('snapBtn');
+  const polaroidSlot = document.getElementById('polaroidSlot');
+  const polaroidGrid = document.getElementById('polaroidGrid');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+
+  // song player
+  const playBtn = document.getElementById('playBtn');
+  const seekRange = document.getElementById('seekRange');
+  const curTime = document.getElementById('curTime');
+  const durTime = document.getElementById('durTime');
+
+  // helper: show section
+  function showSection(key) {
+    Object.values(sections).forEach(s => {
+      s.classList.remove('active');
+      // ensure accessibility: hide non-active for screenreaders
+      s.setAttribute('aria-hidden','true');
+    });
+    const s = sections[key];
+    if (!s) return;
+    s.classList.add('active');
+    s.removeAttribute('aria-hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // initial show pin
+  showSection('pin');
+
+  /* ---------- PIN logic ---------- */
+  numButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (pinInput.value.length < 4) {
+        pinInput.value += btn.dataset.num;
+        // gentle scale effect
+        btn.animate([{transform:'scale(1)'},{transform:'scale(0.96)'},{transform:'scale(1)'}],{duration:180});
+      }
+      if (pinInput.value.length === 4) {
+        // short delay then auto-check
+        setTimeout(checkPin, 160);
+      }
+    });
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    pinInput.value = '';
+  });
+
+  enterBtn?.addEventListener('click', checkPin);
+
+  // keyboard support
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('.section.active') !== sections.pin) return;
+    if (e.key >= '0' && e.key <= '9') {
+      if (pinInput.value.length < 4) pinInput.value += e.key;
+      if (pinInput.value.length === 4) setTimeout(checkPin, 140);
+    } else if (e.key === 'Backspace') {
+      pinInput.value = pinInput.value.slice(0,-1);
+    } else if (e.key === 'Enter') {
+      checkPin();
+    }
+  });
+
+  function checkPin() {
+    if (pinInput.value === CORRECT_PIN) {
+      pinInput.value = '';
+      // start music (user gesture)
+      startAudioFromGesture();
+      // transition to love page with soft overlay
+      softTransition(() => showSection('love'));
+    } else {
+      // shake & clear
+      pinInput.classList.add('shake');
+      setTimeout(()=> pinInput.classList.remove('shake'), 450);
+      pinInput.value = '';
+      // small subtle heart sads
+      burstHearts(sections.pin,6);
+    }
+  }
+
+  /* ---------- audio persistent control ---------- */
+  function startAudioFromGesture(){
+    try {
+      audio.play().catch(()=> {
+        // if blocked, attach click one-time to resume
+        document.body.addEventListener('click', ()=> audio.play().catch(()=>{}), { once:true });
+      });
+      // save periodically
+      if (!audioSaverInterval) {
+        audioSaverInterval = setInterval(()=> {
+          try{ localStorage.setItem('birthday_music_time', Math.floor(audio.currentTime)); }catch(e){}
+        }, 1000);
+      }
+    } catch(e){}
+  }
+
+  // resume audio position if we have saved time (useful if user refreshes)
+  function resumeAudioFromSaved(){
+    try{
+      const t = parseFloat(localStorage.getItem('birthday_music_time') || '0') || 0;
+      if (t > 0) audio.currentTime = Math.min(t, audio.duration || t);
+    }catch(e){}
+  }
+  // try resume on load
+  audio.addEventListener('loadedmetadata', resumeAudioFromSaved);
+
+  /* ---------- softTransition helper (overlay + slight delay) ---------- */
+  function softTransition(cb){
+    // small overlay fade
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.left = 0;
+    overlay.style.top = 0;
+    overlay.style.width = '100%';
+    overlay.style.height = '100%';
+    overlay.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.0), rgba(255,255,255,0.98))';
+    overlay.style.zIndex = 9998;
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 520ms ease';
+    document.body.appendChild(overlay);
+    requestAnimationFrame(()=> overlay.style.opacity = '1');
+    setTimeout(()=> {
+      try{ cb(); }catch(e){}
+      overlay.style.opacity = '0';
+      setTimeout(()=> overlay.remove(), 520);
+    }, 420);
+  }
+
+  /* ---------- LOVE page interactions ---------- */
+  yesBtn?.addEventListener('click', () => {
+    // heart burst, then go to main
+    burstHearts(sections.love, 14);
+    setTimeout(()=> softTransition(()=> showSection('main')), 700);
+  });
+  noBtn?.addEventListener('click', () => {
+    softTransition(()=> showSection('error'));
+  });
+
+  // error back try again
+  document.getElementById('errorBack')?.addEventListener('click', () => showSection('pin'));
+
+  /* ---------- NAV: main menu tiles ---------- */
+  document.querySelectorAll('.menu-item').forEach(tile => {
+    tile.addEventListener('click', () => {
+      const t = tile.dataset.target;
+      if (t === 'song') {
+        softTransition(()=> {
+          showSection('song');
+          // ensure audio playing
+          audio.play().catch(()=>{});
+        });
+      } else if (t === 'secret') {
+        softTransition(()=> showSection('secret'));
+      } else if (t === 'memories') {
+        softTransition(()=> showSection('memories'));
+      } else if (t === 'first') {
+        softTransition(()=> showSection('first'));
+      }
+    });
+  });
+
+  // back buttons
+  document.querySelectorAll('[data-back]').forEach(b => {
+    b.addEventListener('click', (e) => {
+      const to = b.dataset.back || 'main';
+      softTransition(()=> showSection(to));
+    });
+  });
+  // elements that used data-back implicitly
+  document.querySelectorAll('button[data-back]').forEach(b => { b.addEventListener('click', ()=>{}); });
+
+  /* ---------- SECRET: open envelope + confetti ---------- */
+  openLetterBtn?.addEventListener('click', () => {
+    envelope.classList.add('open');
+    // small pop sound (optional) - if you add a file name, you can play it
+    try { /* new Audio('js/click-pop.mp3').play(); */ } catch(e) {}
+    // confetti burst
+    fireConfetti(confettiCanvas, 3500);
+  });
+
+  /* ---------- MEMORIES: polaroid snap ---------- */
+  const samplePhotos = [
+    'img/mem1.jpg','img/mem2.jpg','img/mem3.jpg','img/mem4.jpg','img/mem5.jpg'
+  ].filter(Boolean);
+  let memIndex = 0;
+  snapBtn?.addEventListener('click', () => {
+    const src = samplePhotos[memIndex % samplePhotos.length] || 'img/mem1.jpg';
+    memIndex++;
+    const fig = createPolaroid(src,'Just snapped');
+    fig.classList.add('polaroid-fly');
+    polaroidSlot.appendChild(fig);
+    // optional camera sound
+    try { /* new Audio('js/camera-shutter.mp3').play(); */ } catch(e){}
+    setTimeout(()=> {
+      try{ fig.remove(); }catch(e){}
+      const newPol = createPolaroid(src,'A sweet memory');
+      newPol.style.transform = `rotate(${(Math.random()*10-5).toFixed(1)}deg)`;
+      polaroidGrid.insertBefore(newPol, polaroidGrid.firstChild);
+      // small pop heart
+      burstHearts(sections.memories,6);
+    }, 1050);
+  });
+
+  shuffleBtn?.addEventListener('click', () => {
+    const children = Array.from(polaroidGrid.children);
+    if (children.length <= 1) return;
+    for (let i = children.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      polaroidGrid.insertBefore(children[j], children[i]);
+    }
+  });
+
+  function createPolaroid(src, caption='memory'){
+    const fig = document.createElement('figure');
+    fig.className = 'polaroid';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = caption;
+    const cap = document.createElement('figcaption');
+    cap.textContent = caption;
+    fig.appendChild(img);
+    fig.appendChild(cap);
+    return fig;
+  }
+
+  /* ---------- SONG player UI ---------- */
+  // ensure audio element exists and has handlers
+  function initPlayer(){
+    // play/pause toggle
+    playBtn?.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(()=>{});
+      else audio.pause();
+      updatePlayUI();
+    });
+    // update time display
+    audio.addEventListener('timeupdate', () => {
+      curTime.textContent = formatTime(audio.currentTime);
+      if (!isNaN(audio.duration) && audio.duration>0) {
+        seekRange.value = (audio.currentTime / audio.duration) * 100;
+      }
+    });
+    audio.addEventListener('loadedmetadata', ()=> {
+      durTime.textContent = formatTime(audio.duration);
+    });
+    // seek
+    seekRange?.addEventListener('input', ()=> {
+      if (!isNaN(audio.duration) && audio.duration>0) {
+        audio.currentTime = (seekRange.value / 100) * audio.duration;
+      }
+    });
+    // initial state
+    updatePlayUI();
+  }
+  function updatePlayUI(){ if(!playBtn) return; playBtn.textContent = audio.paused ? '▶' : '⏸'; }
+  function formatTime(sec){ if (isNaN(sec)) return '0:00'; const m = Math.floor(sec/60); const s = Math.floor(sec%60).toString().padStart(2,'0'); return `${m}:${s}`; }
+
+  /* ---------- Confetti engine (canvas) ---------- */
+  function fireConfetti(canvasElem, duration=3500){
+    if (!canvasElem) return;
+    canvasElem.style.display = 'block';
+    canvasElem.width = window.innerWidth;
+    canvasElem.height = window.innerHeight;
+    const ctx = canvasElem.getContext('2d');
+    const pieces = [];
+    const colors = ['#a2d2ff','#ffd6a5','#ffe3e3','#cdeac0','#f3d1ff','#fff1a8'];
+    for (let i=0;i<120;i++){
+      pieces.push({
+        x: Math.random()*canvasElem.width,
+        y: Math.random()*-canvasElem.height,
+        w: 6 + Math.random()*10,
+        h: 6 + Math.random()*6,
+        c: colors[Math.floor(Math.random()*colors.length)],
+        vx: (Math.random()-0.5)*2,
+        vy: 1 + Math.random()*3,
+        rot: Math.random()*360,
+        spin: (Math.random()-0.5)*8
+      });
+    }
+    let raf = null;
+    function step(){
+      ctx.clearRect(0,0,canvasElem.width,canvasElem.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.spin;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+        if (p.y > canvasElem.height + 20) {
+          p.y = -20;
+          p.x = Math.random()*canvasElem.width;
+        }
+      });
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+    setTimeout(()=> {
+      if (raf) cancelAnimationFrame(raf);
+      ctx.clearRect(0,0,canvasElem.width,canvasElem.height);
+      canvasElem.style.display = 'none';
+    }, duration);
+  }
+
+  /* ---------- hearts burst ---------- */
+  function burstHearts(container, count=8){
+    const root = container || document.body;
+    for (let i=0;i<count;i++){
+      const h = document.createElement('div');
+      h.className = 'float-heart';
+      h.textContent = '⋆˚꩜｡❤︎';
+      h.style.left = (5 + Math.random()*100) + '%';
+      h.style.top = (5 + Math.random()*100) + '%';
+      h.style.fontSize = (12 + Math.random()*28) + 'px';
+      h.style.opacity = 0;
+      root.appendChild(h);
+      requestAnimationFrame(()=> {
+        h.style.opacity = 1;
+        h.style.transform = 'translateY(-80px) scale(1)';
+      });
+      setTimeout(()=> {
+        h.style.opacity = 0;
+        h.style.transform = 'translateY(-140px) scale(1.2)';
+      }, 700 + Math.random()*300);
+      setTimeout(()=> h.remove(), 1500);
+    }
+  }
+
+  /* ---------- sparkle trail ---------- */
+  function initSparkleTrail(){
+    let last = 0;
+    document.addEventListener('mousemove', (e) => {
+      const now = Date.now();
+      if (now - last < 60) return; // throttle
+      last = now;
+      const sp = document.createElement('div');
+      sp.className = 'sparkle';
+      sp.style.left = e.clientX + 'px';
+      sp.style.top = e.clientY + 'px';
+      sp.style.background = Math.random() > 0.5 ? 'linear-gradient(90deg,#fff,#cfe8ff)' : 'linear-gradient(90deg,#fff,#ffd6d6)';
+      sp.style.opacity = '0.95';
+      sp.style.zIndex = '9997';
+      document.body.appendChild(sp);
+      setTimeout(()=> {
+        sp.style.transition = 'opacity 800ms, transform 800ms';
+        sp.style.opacity = '0';
+        sp.style.transform = 'scale(2)';
+      }, 10);
+      setTimeout(()=> sp.remove(), 900);
+    });
+  }
+
+  /* ---------- pre-load images (reduce flicker) ---------- */
+  function preloadImages(list){
+    list.forEach(src => {
+      const i = new Image();
+      i.src = src;
+    });
+  }
+
+  /* ---------- utility: ensure audio resumes on gesture ---------- */
+  function attachResumeOnGesture(){
+    document.body.addEventListener('click', () => {
+      if (audio.paused) audio.play().catch(()=>{});
+    });
+  }
+
+  /* ---------- init on DOMContentLoaded ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    // preloads
+    preloadImages([
+      'img/cover-photo.jpg','img/main-photo.jpg','img/secret-photo.jpg',
+      'img/mem1.jpg','img/mem2.jpg','img/mem3.jpg','img/first1.jpg','img/first2.jpg','img/first3.jpg','img/song-cover.jpg'
+    ]);
+
+    initSparkleTrail();
+    attachResumeOnGesture();
+    initPlayer();
+
+    // set up back-buttons inside cards (data-back attr)
+    document.querySelectorAll('button[data-back]').forEach(b => {
+      b.addEventListener('click', ()=> showSection(b.dataset.back || 'main'));
+    });
+
+    // resume time if saved
+    try {
+      const saved = parseFloat(localStorage.getItem('birthday_music_time') || '0') || 0;
+      if (saved) audio.currentTime = Math.min(saved, audio.duration || saved);
+    } catch(e){}
+
+    // save audio time periodically
+    setInterval(()=> {
+      try{ localStorage.setItem('birthday_music_time', Math.floor(audio.currentTime)); }catch(e){}
+    }, 1000);
+
+    // handle keyboard close (Escape to go main)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') showSection('main');
+    });
+  });
+
+  /* ---------- Expose small helpers to window (debug / manual triggers) ---------- */
+  window._birthday = {
+    showSection, fireConfetti, burstHearts
+  };
+})();
+</script>
+</body>
+</html>
